@@ -48,3 +48,43 @@ export class TokenReuseDetectedException extends DomainException {
     );
   }
 }
+
+export class VideoNotFoundException extends DomainException {
+  constructor() {
+    super('VIDEO_NOT_FOUND', 404, 'Video not found');
+  }
+}
+
+export class VideoAccessDeniedException extends DomainException {
+  constructor() {
+    super('VIDEO_ACCESS_DENIED', 403, 'You do not own this video');
+  }
+}
+
+export class InvalidVideoStateException extends DomainException {
+  constructor() {
+    super('INVALID_VIDEO_STATE', 409, 'Video upload is not in draft state');
+  }
+}
+
+export class VideoNotReadyException extends DomainException {
+  constructor() {
+    super('VIDEO_NOT_READY', 409, 'Video is not ready yet');
+  }
+}
+
+export class InvalidUploadPartsException extends DomainException {
+  constructor() {
+    super(
+      'INVALID_UPLOAD_PARTS',
+      400,
+      'Uploaded parts are invalid or incomplete',
+    );
+  }
+}
+
+export class RangeNotSatisfiableException extends DomainException {
+  constructor() {
+    super('RANGE_NOT_SATISFIABLE', 416, 'Requested range not satisfiable');
+  }
+}
