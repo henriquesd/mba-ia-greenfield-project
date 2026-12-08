@@ -32,4 +32,22 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
+  {
+    // Tests read untyped supertest bodies (`res.body`), Joi results and jest
+    // mock internals — all `any` by design. Production code keeps the rules.
+    files: [
+      'src/**/*.spec.ts',
+      'src/**/*.integration-spec.ts',
+      'src/test/**/*.ts',
+      'test/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      // `expect(mock.method)` is the standard jest assertion form.
+      '@typescript-eslint/unbound-method': 'off',
+    },
+  },
 );
