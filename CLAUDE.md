@@ -10,7 +10,7 @@ More info in the project overview: [docs/project-plan.md](docs/project-plan.md)
 
 This is a monorepo with two main areas:
 
-- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
+- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express) and the video worker (same codebase, separate entrypoint). Modules: auth, users, channels, mail, storage, videos, video-processing.
 - `docs/` — Project documentation, architecture diagrams, and planning.
 - `next-frontend/` (Next.js) — not yet initialized
 
@@ -23,8 +23,18 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 - **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Message Queue** (BullMQ on Redis) → video processing job queue
 - **Email Service** (SMTP) → account confirmation and password recovery
+
+## Videos (Phase 03)
+
+Implemented in `nestjs-project/` — details in `nestjs-project/CLAUDE.md` → "Videos, Storage and Worker". Decisions: `docs/decisions/technical-decisions-phase-03-videos.md`; plan and progress: `docs/phases/phase-03-videos/`.
+
+- **Upload (up to 10GB):** the API never receives the file. `POST /videos` creates the video as `draft` and returns presigned S3 multipart part URLs; the client PUTs the parts straight to MinIO/S3 and calls `POST /videos/{id}/upload/complete`.
+- **Processing:** completion enqueues a `process-video` job (BullMQ, queue `video-processing`). The `worker` container (same codebase, entrypoint `src/worker.ts`) runs ffprobe/ffmpeg over a presigned internal URL, stores duration + metadata and a JPEG thumbnail. Status: `draft → processing → ready | failed`.
+- **Unique URL:** each video has an 11-character base64url `slug` (unique index).
+- **Playback:** `GET /videos/{slug}/stream` (HTTP ranges, `206 Partial Content`), `GET /videos/{slug}/download` (attachment), `GET /videos/{slug}/thumbnail` — public, only when `ready`.
+- **Compose services added:** `redis`, `minio` (API `9000`, console `9001`), `worker`.
 
 ## Docker Networking
 

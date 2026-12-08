@@ -7,6 +7,12 @@ import {
   InvalidTokenException,
   TokenExpiredException,
   TokenReuseDetectedException,
+  InvalidUploadPartsException,
+  InvalidVideoStateException,
+  RangeNotSatisfiableException,
+  VideoAccessDeniedException,
+  VideoNotFoundException,
+  VideoNotReadyException,
 } from '../exceptions/domain.exception';
 
 describe('DomainExceptionFilter', () => {
@@ -98,4 +104,25 @@ describe('DomainExceptionFilter', () => {
       message: expect.any(String),
     });
   });
+
+  it.each([
+    [new VideoNotFoundException(), 404, 'VIDEO_NOT_FOUND'],
+    [new VideoAccessDeniedException(), 403, 'VIDEO_ACCESS_DENIED'],
+    [new InvalidVideoStateException(), 409, 'INVALID_VIDEO_STATE'],
+    [new VideoNotReadyException(), 409, 'VIDEO_NOT_READY'],
+    [new InvalidUploadPartsException(), 400, 'INVALID_UPLOAD_PARTS'],
+    [new RangeNotSatisfiableException(), 416, 'RANGE_NOT_SATISFIABLE'],
+  ])(
+    'maps %s to its status and video error code',
+    (exception, status, code) => {
+      filter.catch(exception, mockHost);
+
+      expect(mockStatus).toHaveBeenCalledWith(status);
+      expect(mockJson).toHaveBeenCalledWith({
+        statusCode: status,
+        error: code,
+        message: expect.any(String),
+      });
+    },
+  );
 });
